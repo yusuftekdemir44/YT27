@@ -1,6 +1,17 @@
 let DB, state;
 const money=n=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
-async function init(){const r=await fetch ('/database.json');DB=await r.json();state=JSON.parse(localStorage.getItem('yt27save')||'null')||{week:1,clubs:DB.clubs.map(x=>({...x,won:0,drawn:0,lost:0})),players:DB.players.map(x=>({...x})),feed:['YT27 dünyası kuruldu.'],transfers:[]};renderAll();}
+async function init(){
+ const r=await fetch('./database.json');
+ if(!r.ok) throw new Error('Dosya bulunamadı: '+r.status);
+ const txt=await r.text();
+ try {
+  DB=JSON.parse(txt);
+ } catch(e) {
+  throw new Error('JSON hatası: '+e.message+' | Gelen veri: '+txt.slice(0,100));
+ }
+ state=JSON.parse(localStorage.getItem('yt27save')||'null')||{week:1,clubs:DB.clubs.map(x=>({...x,won:0,drawn:0,lost:0})),players:DB.players.map(x=>({...x})),feed:['YT27 dünyası kuruldu.'],transfers:[]};
+ renderAll();
+}
 function save(){localStorage.setItem('yt27save',JSON.stringify(state));}
 function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='leagues')renderLeague();if(id==='clubs')renderClubs();if(id==='players')renderPlayers();if(id==='finance')renderFinance();}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
