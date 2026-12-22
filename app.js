@@ -24,4 +24,7 @@ document.getElementById('saveGame').onclick=()=>{save();alert('Oyun bu cihaza ka
 document.getElementById('exportSave').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='YT27-kayit.json';a.click();URL.revokeObjectURL(a.href);};
 document.getElementById('importSave').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{state=JSON.parse(await f.text());save();renderAll();alert('Kayıt içe aktarıldı.');}catch{alert('Geçersiz kayıt dosyası.');}};
 document.getElementById('resetGame').onclick=()=>{if(confirm('Bütün ilerleme silinsin mi?')){localStorage.removeItem('yt27save');location.reload();}};
-init().catch(e=>{document.body.innerHTML='<p style="padding:30px">Veri dosyası yüklenemedi. GitHub Pages kök dizininden açtığından emin ol.</p>';});
+init().catch(e=>{
+  document.body.innerHTML='<p style="padding:30px">HATA: '+e.message+'</p>';
+  console.error(e);
+});
